@@ -1,0 +1,14 @@
+{
+  "name": "ruang-kerja",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/Uji-Lokal.cjs && node --test tests/firebase.test.cjs",
+    "setup": "npm ci && npm ci --prefix functions"
+  },
+  "dependencies": {"firebase": "13.5.1"},
+  "devDependencies": {"esbuild": "0.28.2"}
+}

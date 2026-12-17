@@ -1,0 +1,24 @@
+name: Uji Ruang Kerja
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - run: npm run setup
+      - run: npm test
+      - run: npm run build
+      - name: Uji Hosting dan Functions pada proyek demo
+        run: |
+          printf '%s\n' 'RK_SCRIPT_URL=https://script.google.com/macros/s/emulator-only/exec' > functions/.env.local
+          node -e "require('fs').writeFileSync('functions/.secret.local','RK_GATEWAY_KEY='+require('crypto').randomBytes(32).toString('hex')+'\n')"
+          npx --yes firebase-tools@16.0.0 emulators:exec --only functions,hosting --project demo-ruang-kerja "node tests/hosting-smoke.mjs"
